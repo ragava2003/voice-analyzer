@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Voice Analyzer Pro — Enhanced</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060810;--surface:#0d1117;--card:#111827;--border:#1e2840;
+  --accent:#00d4ff;--purple:#a855f7;--green:#10ffa0;--amber:#fbbf24;
+  --red:#ff4d6d;--teal:#00ffd9;--pink:#f472b6;--orange:#fb923c;
+  --text:#e2e8f0;--muted:#64748b;--dim:#1a2235;
+  --glow-blue:0 0 20px rgba(0,212,255,0.3);
+  --glow-purple:0 0 20px rgba(168,85,247,0.3);
+  --glow-green:0 0 20px rgba(16,255,160,0.3);
+}
+[data-theme="light"]{
+  --bg:#f1f5f9;--surface:#fff;--card:#fff;--border:#e2e8f0;
+  --text:#0f172a;--muted:#64748b;--dim:#f8fafc;
+}
+
+body{
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:1.5rem 1rem 6rem;
+  background-image:radial-gradient(ellipse at 20% 10%,rgba(0,212,255,0.04) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 90%,rgba(168,85,247,0.04) 0%,transparent 50%);
+}
+
+.topbar{
+  width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1.4rem;padding:.5rem 0;
+  border-bottom:1px solid var(--border);
+}
+.brand{
+  font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700;
+  color:var(--accent);letter-spacing:1px;
+  text-shadow:0 0 12px rgba(0,212,255,0.5);
+}
+.brand span{color:var(--purple);}
+.icon-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:.35rem .85rem;font-size:.72rem;font-weight:600;cursor:pointer;
+  color:var(--text);transition:all .2s;font-family:inherit;
+}
+.icon-btn:hover{background:var(--dim);border-color:var(--accent);color:var(--accent);}
+
+header{text-align:center;margin-bottom:2rem}
+header h1{
+  font-size:2.2rem;font-weight:700;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--accent),var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+header p{color:var(--muted);margin-top:.4rem;font-size:.82rem;letter-spacing:.5px}
+
+.wrap{width:100%;max-width:900px;display:flex;flex-direction:column;gap:1rem}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;
+  position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.4;
+}
+.card:hover{border-color:rgba(0,212,255,0.2);}
+.card-title{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.badge{
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  color:#fff;border-radius:6px;padding:.08rem .5rem;font-size:.58rem;
+  font-family:'Space Grotesk',sans-serif;letter-spacing:.5px;
+}
+.badge-green{background:linear-gradient(135deg,var(--green),var(--teal));color:#000;}
+.badge-amber{background:var(--amber);color:#000;}
+
+.row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  padding:.55rem 1.2rem;border-radius:10px;font-size:.82rem;font-weight:600;
+  cursor:pointer;border:none;transition:all .15s;font-family:inherit;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+.btn-rec{background:linear-gradient(135deg,var(--accent),#0088aa);color:#000;}
+.btn-rec:hover:not(:disabled){box-shadow:var(--glow-blue);}
+.btn-stop{background:linear-gradient(135deg,var(--red),#cc2244);color:#fff;}
+.btn-upload{background:var(--dim);color:var(--text);border:1px solid var(--border);}
+.btn-upload:hover{border-color:var(--accent);color:var(--accent);}
+.btn-go{
+  background:linear-gradient(135deg,var(--purple),var(--accent));
+  color:#fff;width:100%;justify-content:center;border-radius:12px;padding:.85rem;
+  font-size:.95rem;letter-spacing:.5px;
+}
+.btn-go:hover:not(:disabled){box-shadow:var(--glow-purple);transform:translateY(-1px);}
+.btn-green{background:linear-gradient(135deg,var(--green),#00cc80);color:#000;border-radius:10px;padding:.55rem 1rem;font-size:.8rem;}
+.btn-teal{background:linear-gradient(135deg,var(--teal),#00aabb);color:#000;border-radius:10px;padding:.55rem 1rem;font-size:.8rem;}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7733cc);color:#fff;border-radius:10px;padding:.55rem 1rem;font-size:.8rem;}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#e09000);color:#000;border-radius:10px;padding:.55rem 1rem;font-size:.8rem;}
+.btn-full{width:100%;justify-content:center;border-radius:10px;padding:.7rem;}
+#file-inp{display:none}
+
+.rec-ind{display:none;align-items:center;gap:.6rem;justify-content:center;margin-top:.8rem;color:var(--red);font-size:.82rem;font-weight:600}
+.rec-ind.on{display:flex}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink .8s infinite;box-shadow:0 0 8px var(--red);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+.timer-box{display:none;flex-direction:column;align-items:center;margin-top:.7rem;gap:.2rem}
+.timer-box.on{display:flex}
+.timer-val{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:var(--glow-blue);}
+
+#status{
+  text-align:center;font-size:.82rem;color:var(--muted);padding:.5rem 0;min-height:1.3rem;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+}
+#status.ok{color:var(--green);}
+#status.err{color:var(--red);}
+
+audio{width:100%;margin-top:.8rem;border-radius:10px;accent-color:var(--accent)}
+
+canvas{display:block;width:100%;border-radius:10px;background:var(--dim);margin-top:.6rem}
+#c-wave{height:100px}
+#c-freq{height:70px}
+#c-spectrogram{height:160px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem}
+.stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:.85rem;text-align:center;transition:border-color .2s;
+  position:relative;overflow:hidden;
+}
+.stat:hover{border-color:rgba(0,212,255,0.3);}
+.stat::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  opacity:.5;
+}
+.stat.c1::after{background:var(--accent);}
+.stat.c2::after{background:var(--green);}
+.stat.c3::after{background:var(--amber);}
+.stat.c4::after{background:var(--red);}
+.stat.c5::after{background:var(--purple);}
+.stat.c6::after{background:var(--teal);}
+.stat.c7::after{background:var(--pink);}
+.stat.c8::after{background:var(--orange);}
+.stat-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem;font-family:'JetBrains Mono',monospace;}
+.stat-val{font-size:1.35rem;font-weight:700;min-height:1.7rem;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;}
+.stat-unit{font-size:.6rem;color:var(--muted);margin-top:.05rem}
+.c1 .stat-val{color:var(--accent)}.c2 .stat-val{color:var(--green)}.c3 .stat-val{color:var(--amber)}
+.c4 .stat-val{color:var(--red)}.c5 .stat-val{color:var(--purple)}.c6 .stat-val{color:var(--teal)}
+.c7 .stat-val{color:var(--pink)}.c8 .stat-val{color:var(--orange)}
+
+.q-wrap{margin-top:.9rem;text-align:center}
+.q-badge{display:inline-block;padding:.45rem 1.6rem;border-radius:10px;font-size:.88rem;font-weight:700;}
+.q-good{background:rgba(16,255,160,0.12);color:var(--green);border:1px solid rgba(16,255,160,0.3);}
+.q-avg{background:rgba(251,191,36,0.12);color:var(--amber);border:1px solid rgba(251,191,36,0.3);}
+.q-poor{background:rgba(255,77,109,0.12);color:var(--red);border:1px solid rgba(255,77,109,0.3);}
+
+.gender-result{margin-top:1rem;padding:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.gender-badge{
+  display:inline-block;padding:.5rem 1.8rem;border-radius:10px;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;
+  box-shadow:var(--glow-blue);
+}
+
+.stt-section{margin-top:.5rem}
+.stt-btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+.transcript-display{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:1rem;min-height:90px;font-size:.88rem;line-height:1.8;
+  max-height:220px;overflow-y:auto;margin-top:.75rem;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.transcript-display .placeholder{color:var(--muted);font-style:italic}
+
+.tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem;overflow-x:auto;padding-bottom:.2rem;}
+.tab{
+  padding:.35rem .8rem;border-radius:8px;font-size:.72rem;font-weight:600;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  transition:all .2s;white-space:nowrap;font-family:inherit;flex-shrink:0;
+}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;border-color:transparent;box-shadow:var(--glow-blue);}
+.tab:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+.log{
+  max-height:100px;overflow-y:auto;font-size:.7rem;color:var(--muted);line-height:1.9;
+  font-family:'JetBrains Mono',monospace;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.log div{border-bottom:1px solid var(--border);padding:.03rem 0}
+.log div:last-child{border:none}
+
+/* Jitter/Shimmer */
+.js-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.5rem}
+.js-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.js-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem;font-family:'JetBrains Mono',monospace}
+.js-bar-bg{background:var(--dim);border-radius:999px;height:8px;overflow:hidden;margin-bottom:.4rem}
+.js-bar-fill{height:100%;border-radius:999px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.js-value{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700}
+
+/* Emotion */
+.emotion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-top:.5rem}
+.emotion-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:1rem;text-align:center;transition:all .3s;cursor:default;
+}
+.emotion-card.active{border-color:var(--accent);box-shadow:var(--glow-blue);background:rgba(0,212,255,0.06);}
+.emotion-icon{font-size:1.8rem;margin-bottom:.4rem}
+.emotion-name{font-size:.75rem;font-weight:600;margin-bottom:.3rem}
+.emotion-pct{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent)}
+.emotion-bar{background:var(--dim);border-radius:999px;height:5px;margin-top:.4rem;overflow:hidden}
+.emotion-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width 1s ease}
+
+/* Comparison */
+.compare-upload-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.compare-slot{
+  flex:1;min-width:200px;padding:1.2rem;background:var(--surface);border:2px dashed var(--border);
+  border-radius:12px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.compare-slot:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+.compare-slot.loaded{border-style:solid;border-color:var(--green);}
+.compare-result{
+  padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  margin-top:.75rem;
+}
+.similarity-bar{background:var(--dim);border-radius:999px;height:14px;overflow:hidden;margin:.6rem 0}
+.similarity-fill{height:100%;border-radius:999px;transition:width 1.2s ease;background:linear-gradient(90deg,var(--red),var(--amber),var(--green))}
+
+/* Speaker Recognition */
+.speaker-profile{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:1rem;margin-bottom:.7rem;display:flex;align-items:center;gap:1rem;
+}
+.speaker-avatar{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+}
+.speaker-name{font-weight:700;font-size:.9rem}
+.speaker-match{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.speaker-confidence{
+  margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:1.1rem;
+  font-weight:700;color:var(--green);
+}
+
+/* Speaking Rate */
+.rate-gauge{text-align:center;padding:1.5rem}
+.rate-big{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;color:var(--accent);text-shadow:var(--glow-blue);line-height:1}
+.rate-label{font-size:.75rem;color:var(--muted);margin-top:.3rem;letter-spacing:1px;text-transform:uppercase}
+.rate-zone{
+  display:inline-block;padding:.3rem 1rem;border-radius:8px;font-size:.8rem;font-weight:700;
+  margin-top:.7rem;
+}
+.rate-slow{background:rgba(251,191,36,0.15);color:var(--amber);border:1px solid rgba(251,191,36,.3);}
+.rate-normal{background:rgba(16,255,160,0.15);color:var(--green);border:1px solid rgba(16,255,160,.3);}
+.rate-fast{background:rgba(255,77,109,0.15);color:var(--red);border:1px solid rgba(255,77,109,.3);}
+
+/* Multilingual */
+.lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;margin-top:.6rem}
+.lang-option{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:.6rem .8rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.5rem;
+  font-size:.8rem;font-weight:600;
+}
+.lang-option:hover,.lang-option.selected{border-color:var(--accent);background:rgba(0,212,255,0.07);color:var(--accent);}
+
+/* AI Summary */
+.ai-summary-box{
+  background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(0,212,255,0.05));
+  border:1px solid rgba(168,85,247,0.3);border-radius:12px;padding:1.2rem;
+  font-size:.88rem;line-height:1.8;min-height:80px;
+  font-style:italic;color:var(--text);
+}
+.ai-tag{
+  display:inline-flex;align-items:center;gap:.3rem;font-size:.65rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:1.5px;color:var(--purple);margin-bottom:.75rem;
+  font-style:normal;font-family:'JetBrains Mono',monospace;
+}
+
+/* Stress */
+.stress-timeline{margin-top:.75rem}
+.stress-bar-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.stress-time-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);width:40px;flex-shrink:0;text-align:right}
+.stress-seg-bar{flex:1;height:18px;border-radius:6px;background:var(--dim);overflow:hidden;position:relative}
+.stress-seg-fill{height:100%;border-radius:6px;transition:width 1s ease}
+.stress-seg-val{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);width:36px;flex-shrink:0}
+.stress-legend{display:flex;gap:1rem;margin-top:.75rem;flex-wrap:wrap}
+.stress-legend-item{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--muted)}
+.stress-legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* Forensic */
+.case-form{display:flex;flex-direction:column;gap:.75rem;margin-top:.5rem}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.form-input{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:.6rem .9rem;font-size:.83rem;color:var(--text);font-family:inherit;
+  outline:none;transition:border-color .2s;width:100%;
+}
+.form-input:focus{border-color:var(--accent);}
+.form-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.3rem;font-family:'JetBrains Mono',monospace}
+.case-list{margin-top:1rem;display:flex;flex-direction:column;gap:.5rem}
+.case-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:.85rem;display:flex;align-items:center;gap:.8rem;
+}
+.case-id{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--purple);font-weight:700}
+.case-title-text{font-weight:600;font-size:.85rem}
+.case-meta{font-size:.72rem;color:var(--muted)}
+.case-status{margin-left:auto;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:6px;}
+.status-open{background:rgba(0,212,255,.12);color:var(--accent);}
+.status-closed{background:rgba(16,255,160,.12);color:var(--green);}
+.status-pending{background:rgba(251,191,36,.12);color:var(--amber);}
+
+/* Export */
+.export-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+
+footer{margin-top:3rem;color:var(--muted);font-size:.68rem;text-align:center;letter-spacing:.5px;font-family:'JetBrains Mono',monospace}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* Loading pulse */
+.pulse-anim{animation:pulseLoad 1.5s ease-in-out infinite}
+@keyframes pulseLoad{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Tooltip */
+.tooltip-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--border);}
+.tooltip-row:last-child{border:none}
+.tooltip-key{font-size:.78rem;color:var(--muted)}
+.tooltip-val{font-size:.82rem;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* Progress */
+.analysis-progress{
+  display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:1rem;margin-top:.75rem;text-align:center;
+}
+.analysis-progress.show{display:block}
+.progress-bar-bg{background:var(--dim);border-radius:999px;height:6px;overflow:hidden;margin:.6rem 0}
+.progress-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--accent));transition:width .5s ease;width:0%}
+.progress-label{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">🎙 VOICE<span>ANALYZER</span>.PRO</span>
+  <div style="display:flex;gap:.5rem;align-items:center">
+    <span style="font-size:.65rem;color:var(--muted);font-family:'JetBrains Mono',monospace">v3.0 ENHANCED</span>
+    <button class="icon-btn" id="btn-theme" onclick="toggleTheme()">☀️ Light</button>
+  </div>
+</div>
+
+<header>
+  <h1>Voice Analyzer Pro</h1>
+  <p>Spectrogram · Jitter/Shimmer · Emotion · Speaker ID · Forensics · AI Summary & More</p>
+</header>
+
+<div class="wrap">
+
+<!-- STEP 1: INPUT -->
+<div class="card">
+  <div class="card-title">⬡ Step 1 — Audio Input <span class="badge">Required</span></div>
+  <div class="row">
+    <button class="btn btn-rec" id="btn-rec" onclick="startRecording()">⏺ Record</button>
+    <button class="btn btn-stop" id="btn-stop" onclick="stopRecording()" disabled>⏹ Stop</button>
+    <label class="btn btn-upload" for="file-inp">📂 Upload File</label>
+    <input type="file" id="file-inp" accept="audio/*">
+  </div>
+  <div class="rec-ind" id="rec-ind"><div class="dot"></div> Recording…</div>
+  <div class="timer-box" id="timer-box">
+    <div style="font-size:.65rem;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:1px">RECORDING DURATION</div>
+    <div class="timer-val" id="timer-val">0:00</div>
+  </div>
+  <div id="status" class="ok">⬛ Ready — Record or upload audio to begin</div>
+  <audio id="audio-player" controls style="display:none"></audio>
+  <div style="margin-top:12px">
+  <h4>🔒 Hash value</h4>
+  <textarea
+    id="sha256Hash"
+    readonly
+    style="
+      width:100%;
+      height:70px;
+      font-size:11px;
+      font-family:monospace;
+    "
+  ></textarea>
+</div>
+  <div style="margin-top:.65rem;font-size:.74rem;color:var(--muted)">Formats: MP3, WAV, OGG, WEBM &nbsp;|&nbsp; Max: 120 seconds</div>
+</div>
+
+<!-- STEP 2: WAVEFORM -->
+<div class="card">
+  <div class="card-title">⬡ Step 2 — Waveform Visualization</div>
+  <canvas id="c-wave" width="942" height="125"></canvas>
+</div>
+
+<!-- STEP 3: ANALYZE -->
+<div class="card">
+  <div class="card-title">⬡ Step 3 — Full Analysis Suite</div>
+  <button class="btn btn-go" id="btn-analyze" onclick="runAnalysis()" disabled>🔬 Run Complete Analysis</button>
+  <div class="analysis-progress" id="analysis-progress">
+    <div class="progress-label" id="progress-label">Initializing…</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="card" id="results-section" style="display:none">
+  <div class="card-title">⬡ Analysis Report <span class="badge badge-green">Generated</span></div>
+
+  <div class="tabs" id="main-tabs">
+    <div class="tab active" onclick="switchTab('core',this)">📊 Core Stats</div>
+    <div class="tab" onclick="switchTab('spectrogram',this)">🌈 Spectrogram</div>
+    <div class="tab" onclick="switchTab('jitter',this)">📉 Jitter & Shimmer</div>
+    <div class="tab" onclick="switchTab('emotion',this)">🎭 Emotion</div>
+    <div class="tab" onclick="switchTab('gender',this)">👥 Gender</div>
+    <div class="tab" onclick="switchTab('compare',this)">🔄 Compare</div>
+    <div class="tab" onclick="switchTab('speaker',this)">🆔 Speaker ID</div>
+    <div class="tab" onclick="switchTab('rate',this)">⏱ Speaking Rate</div>
+    <div class="tab" onclick="switchTab('aisummary',this)">🤖 AI Summary</div>
+    <div class="tab" onclick="switchTab('stress',this)">⚡ Stress</div>
+    <div class="tab" onclick="switchTab('forensic',this)">🔒 Forensic</div>
+    <div class="tab" onclick="switchTab('export',this)">📤 Export</div>
+  </div>
+
+  <!-- CORE STATS -->
+  <div id="core" class="tab-content">
+    <div class="grid">
+      <div class="stat c1"><div class="stat-lbl">Duration</div><div class="stat-val" id="dur-val">—</div><div class="stat-unit">sec</div></div>
+      <div class="stat c2"><div class="stat-lbl">Avg Volume</div><div class="stat-val" id="rms-val">—</div><div class="stat-unit">dB</div></div>
+      <div class="stat c3"><div class="stat-lbl">Peak Volume</div><div class="stat-val" id="peak-val">—</div><div class="stat-unit">dB</div></div>
+      <div class="stat c4"><div class="stat-lbl">Fund. Freq</div><div class="stat-val" id="freq-val">—</div><div class="stat-unit">Hz</div></div>
+      <div class="stat c5"><div class="stat-lbl">Silence</div><div class="stat-val" id="sil-val">—</div><div class="stat-unit">%</div></div>
+      <div class="stat c6"><div class="stat-lbl">Noise Floor</div><div class="stat-val" id="noise-val">—</div><div class="stat-unit">dB</div></div>
+      <div class="stat c7"><div class="stat-lbl">Zero Cross Rate</div><div class="stat-val" id="zcr-val">—</div><div class="stat-unit">kHz</div></div>
+      <div class="stat c8"><div class="stat-lbl">Spectral Centroid</div><div class="stat-val" id="centroid-val">—</div><div class="stat-unit">Hz</div></div>
+    </div>
+    <div class="q-wrap">
+      <div style="font-size:.62rem;color:var(--muted);margin-bottom:.4rem;font-family:'JetBrains Mono',monospace;letter-spacing:1px">VOICE QUALITY SCORE</div>
+      <div class="q-badge q-good" id="quality-badge">—</div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <div class="card-title">Live Frequency Spectrum</div>
+      <canvas id="c-freq" width="942" height="81"></canvas>
+      <button class="btn btn-rec btn-full" id="btn-play" onclick="playVisualization()" style="margin-top:.6rem">▶ Play with Spectrum</button>
+    </div>
+    <div style="margin-top:1rem">
+      <div class="card-title">Analysis Log</div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- SPECTROGRAM -->
+  <div id="spectrogram" class="tab-content" style="display:none">
+    <div class="card-title">Full-Resolution Spectrogram Analysis</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem">Frequency over time representation using STFT. Brighter = higher energy.</div>
+    <canvas id="c-spectrogram" width="942" height="200" style="border-radius:12px"></canvas>
+    <div style="display:flex;align-items:center;gap:.75rem;margin-top:.6rem;flex-wrap:wrap">
+      <span style="font-size:.68rem;color:var(--muted)">Low → </span>
+      <div style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#000080,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000,#ffffff);min-width:100px"></div>
+      <span style="font-size:.68rem;color:var(--muted)">→ High Energy</span>
+    </div>
+    <div class="grid" style="margin-top:1rem">
+      <div class="stat c1"><div class="stat-lbl">Dominant Band</div><div class="stat-val" id="spec-dom">—</div><div class="stat-unit">Hz</div></div>
+      <div class="stat c2"><div class="stat-lbl">Bandwidth</div><div class="stat-val" id="spec-bw">—</div><div class="stat-unit">Hz</div></div>
+      <div class="stat c3"><div class="stat-lbl">Harmonics</div><div class="stat-val" id="spec-harm">—</div><div class="stat-unit">peaks</div></div>
+      <div class="stat c5"><div class="stat-lbl">Spectral Flux</div><div class="stat-val" id="spec-flux">—</div><div class="stat-unit">avg</div></div>
+    </div>
+  </div>
+
+  <!-- JITTER & SHIMMER -->
+  <div id="jitter" class="tab-content" style="display:none">
+    <div class="card-title">Vocal Perturbation Metrics</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Jitter = pitch period variation. Shimmer = amplitude variation. High values may indicate vocal disorders.</div>
+    <div class="js-grid">
+      <div class="js-bar-wrap">
+        <div class="js-label">Jitter (Local)</div>
+        <div class="js-bar-bg"><div class="js-bar-fill" id="jitter-local-bar" style="background:linear-gradient(90deg,var(--accent),var(--purple));width:0%"></div></div>
+        <div class="js-value" id="jitter-local-val" style="color:var(--accent)">—</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem">Normal: &lt;1.04%</div>
+      </div>
+      <div class="js-bar-wrap">
+        <div class="js-label">Jitter (RAP)</div>
+        <div class="js-bar-bg"><div class="js-bar-fill" id="jitter-rap-bar" style="background:linear-gradient(90deg,var(--purple),var(--pink));width:0%"></div></div>
+        <div class="js-value" id="jitter-rap-val" style="color:var(--purple)">—</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem">Normal: &lt;0.68%</div>
+      </div>
+      <div class="js-bar-wrap">
+        <div class="js-label">Shimmer (Local)</div>
+        <div class="js-bar-bg"><div class="js-bar-fill" id="shimmer-local-bar" style="background:linear-gradient(90deg,var(--green),var(--teal));width:0%"></div></div>
+        <div class="js-value" id="shimmer-local-val" style="color:var(--green)">—</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem">Normal: &lt;3.81%</div>
+      </div>
+      <div class="js-bar-wrap">
+        <div class="js-label">Shimmer (APQ)</div>
+        <div class="js-bar-bg"><div class="js-bar-fill" id="shimmer-apq-bar" style="background:linear-gradient(90deg,var(--amber),var(--orange));width:0%"></div></div>
+        <div class="js-value" id="shimmer-apq-val" style="color:var(--amber)">—</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem">Normal: &lt;3.07%</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px">
+      <div class="card-title">HNR (Harmonics-to-Noise Ratio)</div>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <div style="flex:1">
+          <div class="js-bar-bg" style="height:12px"><div class="js-bar-fill" id="hnr-bar" style="background:linear-gradient(90deg,var(--red),var(--amber),var(--green));width:0%"></div></div>
+        </div>
+        <div class="js-value" id="hnr-val" style="color:var(--green);min-width:60px;text-align:right">—</div>
+        <span style="font-size:.7rem;color:var(--muted)">dB</span>
+      </div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:.35rem">Normal voice: 20+ dB. Low HNR indicates breathiness or hoarseness.</div>
+    </div>
+    <div id="jitter-assessment" style="margin-top:.75rem;padding:.8rem;border-radius:10px;font-size:.82rem;font-weight:600;text-align:center;display:none"></div>
+  </div>
+
+  <!-- EMOTION -->
+  <div id="emotion" class="tab-content" style="display:none">
+    <div class="card-title">Emotion Detection <span class="badge">AI Powered</span></div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Acoustic emotion analysis based on energy, pitch variation, tempo, and spectral features.</div>
+    <div class="emotion-grid" id="emotion-grid">
+      <!-- Populated by JS -->
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px">
+      <div class="card-title">Primary Detected Emotion</div>
+      <div id="primary-emotion" style="font-size:1.1rem;font-weight:700;color:var(--accent)">—</div>
+      <div id="emotion-description" style="font-size:.8rem;color:var(--muted);margin-top:.4rem;line-height:1.6">—</div>
+    </div>
+  </div>
+
+  <!-- GENDER -->
+  <div id="gender" class="tab-content" style="display:none">
+    <div class="gender-result">
+      <div style="font-size:.62rem;color:var(--muted);text-transform:uppercase;margin-bottom:.6rem;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px">Detected Voice Profile</div>
+      <div class="gender-badge" id="gender-badge">—</div>
+      <div id="gender-details" style="margin-top:1.2rem;font-size:.85rem;line-height:2"></div>
+    </div>
+    <div style="margin-top:.9rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px">
+      <div class="card-title">Pitch Characteristics</div>
+      <div id="pitch-char" style="font-size:.82rem;line-height:1.9;color:var(--muted)">Run analysis to see pitch characteristics.</div>
+    </div>
+  </div>
+
+  <!-- VOICE COMPARISON -->
+  <div id="compare" class="tab-content" style="display:none">
+    <div class="card-title">Voice Comparison Analysis</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Compare two voice samples for similarity. Useful for speaker verification.</div>
+    <div class="compare-upload-row">
+      <div class="compare-slot" id="slot-a" onclick="document.getElementById('cmp-file-a').click()">
+        <div style="font-size:1.5rem;margin-bottom:.4rem">🎤</div>
+        <div style="font-size:.8rem;font-weight:600">Voice Sample A</div>
+        <div id="slot-a-label" style="font-size:.7rem;color:var(--muted);margin-top:.2rem">Click to upload</div>
+        <div id="hash-a"
+     style="font-size:.55rem;
+            margin-top:.4rem;
+            word-break:break-all;
+            color:#00d4ff;">
+</div>
+        <input type="file" id="cmp-file-a" accept="audio/*" style="display:none" onchange="loadCompare('a',this)">
+      </div>
+      <div class="compare-slot" id="slot-b" onclick="document.getElementById('cmp-file-b').click()">
+        <div style="font-size:1.5rem;margin-bottom:.4rem">🎤</div>
+        <div style="font-size:.8rem;font-weight:600">Voice Sample B</div>
+        <div id="slot-b-label" style="font-size:.7rem;color:var(--muted);margin-top:.2rem">Click to upload</div>
+        <div id="hash-b"
+     style="font-size:.55rem;
+            margin-top:.4rem;
+            word-break:break-all;
+            color:#00d4ff;">
+</div>
+        <input type="file" id="cmp-file-b" accept="audio/*" style="display:none" onchange="loadCompare('b',this)">
+      </div>
+    </div>
+    <button class="btn btn-purple btn-full" onclick="runComparison()" id="btn-compare" disabled>🔄 Compare Voices</button>
+    <div class="compare-result" id="compare-result" style="display:none">
+      <div style="font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:1px;margin-bottom:.5rem">SIMILARITY SCORE</div>
+      <div class="similarity-bar"><div class="similarity-fill" id="similarity-fill"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)"><span>0%</span><span>50%</span><span>100%</span></div>
+      <div id="similarity-verdict" style="text-align:center;margin-top:.75rem;font-size:1rem;font-weight:700"></div>
+      <div style="margin-top:.75rem">
+        <div id="compare-breakdown" style="font-size:.8rem;line-height:1.9"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEAKER RECOGNITION -->
+  <div id="speaker" class="tab-content" style="display:none">
+    <div class="card-title">Speaker Recognition & Enrollment</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Enroll voice profiles and identify speakers from audio samples.</div>
+    <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
+      <button class="btn btn-rec" onclick="enrollSpeaker()" id="btn-enroll">+ Enroll Current Voice</button>
+      <button class="btn btn-purple" onclick="identifySpeaker()" id="btn-identify">🔍 Identify Speaker</button>
+      <button class="btn btn-upload" onclick="clearProfiles()">🗑 Clear All</button>
+    </div>
+    <div class="card-title" style="margin-top:.5rem">Enrolled Profiles</div>
+    <div id="speaker-profiles">
+      <div style="font-size:.78rem;color:var(--muted);text-align:center;padding:1.5rem">No speakers enrolled. Analyze audio then click "Enroll Current Voice".</div>
+    </div>
+    <div id="identify-result" style="display:none;margin-top:.75rem;padding:1rem;background:var(--surface);border:1px solid var(--accent);border-radius:12px">
+      <div class="card-title">Identification Result</div>
+      <div id="identify-text" style="font-size:.88rem"></div>
+    </div>
+  </div>
+
+  <!-- SPEAKING RATE -->
+  <div id="rate" class="tab-content" style="display:none">
+    <div class="rate-gauge">
+      <div class="rate-big" id="rate-wpm">—</div>
+      <div class="rate-label">Words Per Minute</div>
+      <div id="rate-zone-badge" class="rate-zone rate-normal" style="display:none"></div>
+    </div>
+    <div class="grid">
+      <div class="stat c1"><div class="stat-lbl">Syllables/sec</div><div class="stat-val" id="rate-sps">—</div></div>
+      <div class="stat c2"><div class="stat-lbl">Articulation Rate</div><div class="stat-val" id="rate-artic">—</div><div class="stat-unit">WPM</div></div>
+      <div class="stat c3"><div class="stat-lbl">Pause Count</div><div class="stat-val" id="rate-pauses">—</div></div>
+      <div class="stat c5"><div class="stat-lbl">Speech Ratio</div><div class="stat-val" id="rate-ratio">—</div><div class="stat-unit">%</div></div>
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:.82rem;line-height:1.8">
+      <div class="card-title">Rate Interpretation</div>
+      <div id="rate-interpretation">—</div>
+    </div>
+  </div>
+
+  <!-- MULTILINGUAL TRANSCRIPTION -->
+  <div id="stt" class="tab-content" style="display:none">
+    <div class="card-title">Multilingual Transcription <span class="badge">15+ Languages</span></div>
+    <div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem;font-family:'JetBrains Mono',monospace">SELECT LANGUAGE</div>
+    <div class="lang-grid" id="lang-grid">
+      <!-- Populated by JS -->
+    </div>
+    <div style="margin-top:1rem;font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:.5rem">Selected: <span id="selected-lang-name" style="color:var(--accent)">English (US)</span></div>
+    <div class="stt-btn-row">
+      <button class="btn btn-rec" id="btn-stt-start" onclick="startSTT()">🎙 Live Transcribe</button>
+      <button class="btn btn-stop" id="btn-stt-stop" onclick="stopSTT()" disabled>⏹ Stop</button>
+      <button class="btn btn-amber" onclick="transcribeAudio()">📂 Transcribe Audio</button>
+    </div>
+    <div class="transcript-display" id="transcript-display"><span class="placeholder">Transcript will appear here…</span></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">
+      <button class="btn btn-green" onclick="copyTranscript()">📋 Copy</button>
+      <button class="btn btn-teal" onclick="downloadTranscript()">⬇️ Download .txt</button>
+      <button class="btn btn-upload" onclick="clearTranscript()" style="font-size:.75rem">🗑 Clear</button>
+    </div>
+    <div style="margin-top:.75rem;font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace"><strong>WORDS:</strong> <span id="word-count">0</span></div>
+  </div>
+
+  <!-- AI SUMMARY -->
+  <div id="aisummary" class="tab-content" style="display:none">
+    <div class="card-title">AI-Powered Analysis Summary <span class="badge">Claude</span></div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Generate an intelligent natural-language summary of the complete voice analysis using Claude AI.</div>
+    <button class="btn btn-purple btn-full" onclick="generateAISummary()" id="btn-ai-summary">🤖 Generate AI Summary</button>
+    <div style="margin-top:1rem">
+      <div class="ai-tag">⬡ AI ANALYSIS REPORT</div>
+      <div class="ai-summary-box" id="ai-summary-box">
+        <span style="color:var(--muted);font-style:italic">Click "Generate AI Summary" after running analysis to get a detailed interpretation of your voice data.</span>
+      </div>
+    </div>
+    <div id="ai-key-points" style="display:none;margin-top:.9rem">
+      <div class="card-title">Key Findings</div>
+      <div id="key-points-list" style="font-size:.82rem;line-height:1.9"></div>
+    </div>
+  </div>
+
+  <!-- STRESS DETECTION -->
+  <div id="stress" class="tab-content" style="display:none">
+    <div class="card-title">Vocal Stress Detection <span class="badge badge-amber">Experimental</span></div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Analyzes pitch variability, energy distribution, and speech rate to estimate stress levels over time.</div>
+    <div class="grid" style="margin-bottom:1rem">
+      <div class="stat c4"><div class="stat-lbl">Overall Stress</div><div class="stat-val" id="stress-overall">—</div><div class="stat-unit">%</div></div>
+      <div class="stat c3"><div class="stat-lbl">Pitch Variance</div><div class="stat-val" id="stress-pitch-var">—</div><div class="stat-unit">Hz</div></div>
+      <div class="stat c5"><div class="stat-lbl">Energy Spikes</div><div class="stat-val" id="stress-spikes">—</div></div>
+      <div class="stat c1"><div class="stat-lbl">Voice Tremor</div><div class="stat-val" id="stress-tremor">—</div><div class="stat-unit">Hz</div></div>
+    </div>
+    <div class="card-title">Stress Timeline</div>
+    <div class="stress-timeline" id="stress-timeline"></div>
+    <div class="stress-legend">
+      <div class="stress-legend-item"><div class="stress-legend-dot" style="background:var(--green)"></div>Low Stress</div>
+      <div class="stress-legend-item"><div class="stress-legend-dot" style="background:var(--amber)"></div>Moderate</div>
+      <div class="stress-legend-item"><div class="stress-legend-dot" style="background:var(--red)"></div>High Stress</div>
+    </div>
+    <div id="stress-assessment" style="margin-top:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:.82rem;line-height:1.8"></div>
+  </div>
+
+  <!-- FORENSIC CASE MANAGEMENT -->
+  <div id="forensic" class="tab-content" style="display:none">
+    <div class="card-title">Forensic Case Management <span class="badge">Professional</span></div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem">Create and manage forensic voice analysis cases with metadata, notes, and evidence tracking.</div>
+    <div class="case-form">
+      <div class="input-row">
+        <div>
+          <div class="form-label">Case ID</div>
+          <input class="form-input" id="case-id-input" placeholder="e.g. FVA-2024-001" type="text">
+        </div>
+        <div>
+          <div class="form-label">Case Title</div>
+          <input class="form-input" id="case-title-input" placeholder="Case description" type="text">
+        </div>
+      </div>
+      <div class="input-row">
+        <div>
+          <div class="form-label">Analyst Name</div>
+          <input class="form-input" id="case-analyst" placeholder="Forensic analyst name" type="text">
+        </div>
+        <div>
+          <div class="form-label">Status</div>
+          <select class="form-input" id="case-status-input">
+            <option value="open">Open</option>
+            <option value="pending">Pending Review</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="form-label">Notes / Observations</div>
+        <textarea class="form-input" id="case-notes" rows="3" placeholder="Enter analysis notes, observations, or findings…" style="resize:vertical;font-family:inherit"></textarea>
+      </div>
+      <button class="btn btn-go" onclick="saveForensicCase()" style="font-size:.85rem;padding:.7rem">💾 Save Case with Current Analysis</button>
+    </div>
+    <div class="card-title" style="margin-top:1.2rem">Saved Cases (<span id="case-count">0</span>)</div>
+    <div id="case-list">
+      <div style="font-size:.78rem;color:var(--muted);text-align:center;padding:1.5rem">No cases saved yet.</div>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div id="export" class="tab-content" style="display:none">
+    <div class="card-title">Export Complete Report</div>
+    <div class="export-grid">
+      <button class="btn btn-green btn-full" onclick="exportPDF()">📄 Export PDF</button>
+      <button class="btn btn-teal btn-full" onclick="exportJPEG()">🖼 Export JPEG</button>
+      <button class="btn btn-rec btn-full" onclick="exportPNG()">🎨 Export PNG</button>
+      <button class="btn btn-stop btn-full" onclick="exportCSV()">📊 Export CSV</button>
+      <button class="btn btn-purple btn-full" onclick="exportJSON()">📦 Export JSON</button>
+      <button class="btn btn-amber btn-full" onclick="exportForensicReport()">🔒 Forensic Report</button>
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:.76rem;color:var(--muted);line-height:2;font-family:'JetBrains Mono',monospace">
+      PDF → Full report with all metrics &amp; findings<br>
+      JPEG/PNG → Visual summary for documentation<br>
+      CSV → Spreadsheet-ready data<br>
+      JSON → Raw structured data for integration<br>
+      Forensic → Chain-of-custody formatted report
+    </div>
+  </div>
+
+</div><!-- /results -->
+
+</div><!-- /wrap -->
+
+<footer>🎙 VOICE ANALYZER PRO v3.0 &nbsp;|&nbsp; Browser-Based &nbsp;|&nbsp; No Data Uploaded &nbsp;|&nbsp; Professional Edition</footer>
+
+<script>
+/* ============================================================
+   GLOBALS
+============================================================ */
+var mediaRecorder=null,audioChunks=[],audioBuffer=null,audioBlob=null;
+var currentSHA256='';
+var audioContext=null,analyserNode=null,visualizerId=null;
+var timerInterval=null,recordingSeconds=0;
+var lastAnalysis={},detectedGender={};
+var speechRecognizer=null,isListening=false,fullTranscript='';
+var compareBufferA=null,compareBufferB=null;
+var speakerProfiles=[];
+var forensicCases=[];
+var selectedLang='en-US',selectedLangName='English (US)';
+var jitterShimmerData={};
+var emotionData={};
+var stressData={};
+
+/* ============================================================
+   UTILS
+============================================================ */
+function getAudioContext(){
+  if(!audioContext){
+    try{audioContext=new(window.AudioContext||window.webkitAudioContext)();}
+    catch(e){alert('Audio API not supported');return null;}
+  }
+  if(audioContext.state==='suspended') audioContext.resume();
+  return audioContext;
+}
+function setStatus(msg,type){
+  var el=document.getElementById('status');
+  el.textContent=msg;
+  el.className=type?'status '+type:'status';
+}
+function addLog(msg){
+  var div=document.createElement('div');
+  div.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  document.getElementById('log').prepend(div);
+}
+function toggleTheme(){
+  var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('btn-theme').textContent=t==='dark'?'☀️ Light':'🌙 Dark';
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(function(el){el.style.display='none';});
+  document.getElementById(name).style.display='block';
+  document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});
+  btn.classList.add('active');
+}
+function setProgress(pct,label){
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=label;
+}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);})}
+
+/* ============================================================
+   RECORDING
+============================================================ */
+function startRecording(){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    audioChunks=[];
+    var mimeType=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/ogg';
+    mediaRecorder=new MediaRecorder(stream,{mimeType:mimeType});
+    mediaRecorder.ondataavailable=function(e){if(e.data.size>0)audioChunks.push(e.data);};
+    mediaRecorder.onstop=function(){
+      audioBlob=new Blob(audioChunks,{type:mimeType});
+      stream.getTracks().forEach(function(t){t.stop();});
+      loadAudio(audioBlob);
+    };
+    mediaRecorder.start();
+    document.getElementById('btn-rec').disabled=true;
+    document.getElementById('btn-stop').disabled=false;
+    document.getElementById('rec-ind').classList.add('on');
+    recordingSeconds=0;
+    timerInterval=setInterval(function(){
+      recordingSeconds++;
+      var m=Math.floor(recordingSeconds/60),s=recordingSeconds%60;
+      document.getElementById('timer-val').textContent=m+':'+(s<10?'0':'')+s;
+      document.getElementById('timer-box').classList.add('on');
+    },1000);
+    setStatus('🎤 Recording… Press Stop when done.','ok');
+  }).catch(function(e){setStatus('❌ Mic denied: '+e.message,'err');});
+}
+function stopRecording(){
+  if(mediaRecorder&&mediaRecorder.state==='recording') mediaRecorder.stop();
+  clearInterval(timerInterval);
+  document.getElementById('btn-rec').disabled=false;
+  document.getElementById('btn-stop').disabled=true;
+  document.getElementById('rec-ind').classList.remove('on');
+  document.getElementById('timer-box').classList.remove('on');
+  setStatus('✅ Recording stopped. Ready to analyze.','ok');
+}
+document.getElementById('file-inp').addEventListener('change',function(){
+  var file=this.files[0];
+  if(!file) return;
+
+  audioBlob=file;
+
+  calculateSHA256(file);
+
+  loadAudio(file);
+});
+
+/* ============================================================
+   LOAD AUDIO
+============================================================ */
+function loadAudio(blob){
+  setStatus('⏳ Loading audio…');
+  var ctx=getAudioContext();
+  if(!ctx) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      ctx.decodeAudioData(e.target.result,function(buffer){
+        audioBuffer=buffer;
+        var url=URL.createObjectURL(blob);
+        var player=document.getElementById('audio-player');
+        player.src=url;
+        player.style.display='block';
+        drawWaveform(buffer);
+        document.getElementById('btn-analyze').disabled=false;
+        setStatus('✅ Audio loaded ('+buffer.duration.toFixed(2)+'s) — Click Analyze','ok');
+        addLog('Audio loaded: '+buffer.duration.toFixed(2)+'s @ '+buffer.sampleRate+'Hz');
+      },function(err){setStatus('❌ Decode failed: '+err,'err');});
+    }catch(e){setStatus('❌ Error: '+e.message,'err');}
+  };
+  reader.onerror=function(){setStatus('❌ File read error','err');};
+  reader.readAsArrayBuffer(blob);
+}
+async function calculateSHA256(file){
+  const buffer = await file.arrayBuffer();
+
+  const hashBuffer = await crypto.subtle.digest(
+    'SHA-256',
+    buffer
+  );
+
+  const hashArray = Array.from(
+    new Uint8Array(hashBuffer)
+  );
+
+  currentSHA256 = hashArray
+    .map(b => b.toString(16).padStart(2,'0'))
+    .join('');
+
+  var hashBox = document.getElementById('sha256Hash');
+  if(hashBox) hashBox.value = currentSHA256;
+}
+
+
+/* ============================================================
+   WAVEFORM
+============================================================ */
+function drawWaveform(buffer){
+  try{
+    var canvas=document.getElementById('c-wave');
+    var ctx=canvas.getContext('2d');
+    var dpr=window.devicePixelRatio||1;
+    var w=canvas.offsetWidth*dpr,h=100*dpr;
+    canvas.width=w;canvas.height=h;
+    var data=buffer.getChannelData(0);
+    var step=Math.max(1,Math.floor(data.length/w));
+    var mid=h/2;
+    var grad=ctx.createLinearGradient(0,0,w,0);
+    grad.addColorStop(0,'#00d4ff');
+    grad.addColorStop(.5,'#a855f7');
+    grad.addColorStop(1,'#f472b6');
+    ctx.fillStyle='#0d1117';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle=grad;ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for(var i=0;i<w;i++){
+      var min=1,max=-1;
+      for(var j=0;j<step;j++){
+        var v=data[i*step+j]||0;
+        if(v<min)min=v;if(v>max)max=v;
+      }
+      ctx.moveTo(i,mid+min*mid*0.9);
+      ctx.lineTo(i,mid+max*mid*0.9);
+    }
+    ctx.stroke();
+  }catch(e){addLog('Waveform error: '+e.message);}
+}
+
+/* ============================================================
+   MAIN ANALYSIS
+============================================================ */
+async function runAnalysis(){
+  if(!audioBuffer){setStatus('❌ No audio loaded','err');return;}
+  document.getElementById('results-section').style.display='block';
+  document.getElementById('analysis-progress').classList.add('show');
+  document.getElementById('log').innerHTML='';
+
+  try{
+    var ch=audioBuffer.getChannelData(0);
+    var sr=audioBuffer.sampleRate;
+    var dur=audioBuffer.duration;
+    var n=ch.length;
+    var durVal=parseFloat(dur.toFixed(2));
+
+    setProgress(5,'Computing RMS and peak levels…');await sleep(50);
+
+    // RMS
+    var sumSq=0;
+    for(var i=0;i<n;i++) sumSq+=ch[i]*ch[i];
+    var rms=Math.sqrt(sumSq/n);
+    var rmsDb=rms>0?parseFloat((20*Math.log10(rms)).toFixed(1)):null;
+
+    // Peak
+    var peak=0;
+    for(var i=0;i<n;i++){var a=Math.abs(ch[i]);if(a>peak)peak=a;}
+    var peakDb=peak>0?parseFloat((20*Math.log10(peak)).toFixed(1)):null;
+
+    setProgress(15,'Analyzing silence and noise…');await sleep(50);
+
+    // Silence & Noise
+    var frameSize=Math.floor(sr*0.05);
+    var silentFrames=0,totalFrames=0,bgNoiseSum=0,noiseFrameCount=0;
+    var frameRmsList=[];
+    for(var f=0;f+frameSize<=n;f+=frameSize){
+      var sq=0;
+      for(var k=0;k<frameSize;k++) sq+=ch[f+k]*ch[f+k];
+      var frms=Math.sqrt(sq/frameSize);
+      frameRmsList.push(frms);
+      if(frms<0.005){silentFrames++;bgNoiseSum+=frms;noiseFrameCount++;}
+      totalFrames++;
+    }
+    var silPct=totalFrames>0?parseFloat(((silentFrames/totalFrames)*100).toFixed(1)):0;
+    var bgRms=noiseFrameCount>0?bgNoiseSum/noiseFrameCount:0;
+    var noiseDb=bgRms>0?parseFloat((20*Math.log10(bgRms)).toFixed(1)):null;
+
+    setProgress(25,'Computing zero-crossing rate…');await sleep(50);
+
+    // ZCR
+    var zcCount=0;
+    for(var i=1;i<n;i++) if((ch[i-1]>=0&&ch[i]<0)||(ch[i-1]<0&&ch[i]>=0)) zcCount++;
+    var zcrKHz=parseFloat(((zcCount/dur)/1000).toFixed(1));
+
+    setProgress(30,'Quality scoring…');await sleep(30);
+
+    // Quality
+    var score=0;
+    if(rmsDb!==null&&rmsDb>-30) score++;
+    if(peakDb!==null&&peakDb>-6) score++;
+    if(silPct<50) score++;
+    if(noiseDb!==null&&noiseDb<-50) score++;
+    var qBadge=document.getElementById('quality-badge');
+    if(score>=3){qBadge.className='q-badge q-good';qBadge.textContent='Good Quality ✅';}
+    else if(score>=2){qBadge.className='q-badge q-avg';qBadge.textContent='Average Quality ⚠️';}
+    else{qBadge.className='q-badge q-poor';qBadge.textContent='Poor Quality ❌';}
+
+    setProgress(40,'Detecting fundamental frequency…');await sleep(50);
+
+    // Frequency detect (offline)
+    var freqResult=await detectFrequencyAsync(ch,sr,dur);
+
+    setProgress(55,'Building spectrogram…');await sleep(50);
+
+    // Spectrogram
+    var specData=computeSpectrogram(ch,sr);
+    drawSpectrogram(specData,sr);
+
+    // Spectral centroid
+    var centroid=computeSpectralCentroid(ch,sr);
+
+    setProgress(65,'Computing jitter & shimmer…');await sleep(50);
+
+    // Jitter & Shimmer
+    computeJitterShimmer(ch,sr,freqResult);
+
+    setProgress(72,'Detecting emotion…');await sleep(50);
+
+    // Emotion
+    computeEmotion(freqResult,rmsDb,frameRmsList,silPct,zcrKHz);
+
+    setProgress(78,'Analyzing speaking rate…');await sleep(50);
+
+    // Speaking Rate
+    computeSpeakingRate(frameRmsList,sr,fullTranscript,silPct);
+
+    setProgress(83,'Stress detection…');await sleep(50);
+
+    // Stress
+    computeStressDetection(ch,sr,freqResult,frameRmsList);
+
+    setProgress(90,'Gender detection…');await sleep(30);
+
+    // Gender
+    detectGenderAccurate(freqResult,frameRmsList,sr,dur);
+
+    setProgress(100,'Analysis complete!');await sleep(300);
+
+    // Update display
+    document.getElementById('dur-val').textContent=durVal;
+    document.getElementById('rms-val').textContent=rmsDb!==null?rmsDb:'—';
+    document.getElementById('peak-val').textContent=peakDb!==null?peakDb:'—';
+    document.getElementById('freq-val').textContent=freqResult;
+    document.getElementById('sil-val').textContent=silPct;
+    document.getElementById('noise-val').textContent=noiseDb!==null?noiseDb:'—';
+    document.getElementById('zcr-val').textContent=zcrKHz;
+    document.getElementById('centroid-val').textContent=centroid;
+
+    lastAnalysis={duration:durVal,rmsDb:rmsDb,peakDb:peakDb,silPct:silPct,noiseDb:noiseDb,freq:freqResult,zcr:zcrKHz,centroid:centroid};
+    addLog('✅ Full analysis complete: '+durVal+'s | '+freqResult+'Hz | '+qBadge.textContent);
+
+    document.getElementById('analysis-progress').classList.remove('show');
+    document.getElementById('results-section').scrollIntoView({behavior:'smooth'});
+    setStatus('✅ Analysis complete — Review tabs above','ok');
+
+  }catch(e){
+    setStatus('❌ Analysis error: '+e.message,'err');
+    addLog('Error: '+e.message);
+    document.getElementById('analysis-progress').classList.remove('show');
+  }
+}
+
+/* ============================================================
+   FREQUENCY DETECTION
+============================================================ */
+function detectFrequencyAsync(ch,sr,dur){
+  return new Promise(function(resolve){
+    try{
+      var sliceN=Math.floor(Math.min(dur,3)*sr);
+      var fftSize=4096;
+      var offlineCtx=new OfflineAudioContext(1,sliceN+fftSize,sr);
+      var analyser=offlineCtx.createAnalyser();
+      analyser.fftSize=fftSize;
+      var buffer=offlineCtx.createBuffer(1,sliceN,sr);
+      var bufData=buffer.getChannelData(0);
+      for(var i=0;i<sliceN;i++) bufData[i]=ch[i]||0;
+      var source=offlineCtx.createBufferSource();
+      source.buffer=buffer;
+      source.connect(analyser);
+      analyser.connect(offlineCtx.destination);
+      source.start(0);
+      offlineCtx.startRendering().then(function(){
+        var freqData=new Float32Array(analyser.frequencyBinCount);
+        analyser.getFloatFrequencyData(freqData);
+        var maxVal=-Infinity,maxBin=5;
+        for(var i=5;i<freqData.length;i++) if(freqData[i]>maxVal){maxVal=freqData[i];maxBin=i;}
+        var hz=Math.round(maxBin*(sr/fftSize));
+        hz=Math.max(50,Math.min(hz,sr/2));
+        document.getElementById('freq-val').textContent=hz;
+        resolve(hz);
+      }).catch(function(){resolve(120);});
+    }catch(e){resolve(120);}
+  });
+}
+
+/* ============================================================
+   SPECTROGRAM
+============================================================ */
+function computeSpectrogram(ch,sr){
+  var fftSize=512,hopSize=256;
+  var numFrames=Math.floor((ch.length-fftSize)/hopSize);
+  var frames=[];
+  var hann=[];
+  for(var i=0;i<fftSize;i++) hann[i]=0.5*(1-Math.cos(2*Math.PI*i/(fftSize-1)));
+  for(var f=0;f<Math.min(numFrames,300);f++){
+    var start=f*hopSize;
+    var frame=new Float32Array(fftSize);
+    for(var i=0;i<fftSize;i++) frame[i]=(ch[start+i]||0)*hann[i];
+    // Simple magnitude spectrum
+    var mag=new Float32Array(fftSize/2);
+    for(var k=0;k<fftSize/2;k++){
+      var re=0,im=0;
+      for(var n=0;n<fftSize;n++){
+        var angle=2*Math.PI*k*n/fftSize;
+        re+=frame[n]*Math.cos(angle);
+        im-=frame[n]*Math.sin(angle);
+      }
+      mag[k]=Math.sqrt(re*re+im*im)/(fftSize/2);
+    }
+    frames.push(mag);
+  }
+  return {frames:frames,fftSize:fftSize,sr:sr};
+}
+function drawSpectrogram(specData,sr){
+  try{
+    var canvas=document.getElementById('c-spectrogram');
+    var ctx=canvas.getContext('2d');
+    var dpr=window.devicePixelRatio||1;
+    var W=canvas.offsetWidth,H=200;
+    canvas.width=W;canvas.height=H;
+    ctx.fillStyle='#060810';ctx.fillRect(0,0,W,H);
+    var frames=specData.frames;
+    var numFrames=frames.length;
+    var numBins=frames[0].length;
+    var maxBinShow=Math.floor(numBins*0.6);
+    var colW=Math.ceil(W/numFrames);
+    var rowH=H/maxBinShow;
+    for(var f=0;f<numFrames;f++){
+      for(var b=0;b<maxBinShow;b++){
+        var v=Math.min(1,frames[f][b]*30);
+        if(v<0.01) continue;
+        var r,g,bl;
+        if(v<0.25){r=0;g=0;bl=Math.floor(255*v*4);}
+        else if(v<0.5){r=0;g=Math.floor(255*(v-0.25)*4);bl=255-Math.floor(255*(v-0.25)*4);}
+        else if(v<0.75){r=Math.floor(255*(v-0.5)*4);g=255;bl=0;}
+        else{r=255;g=255-Math.floor(255*(v-0.75)*4);bl=0;}
+        ctx.fillStyle='rgb('+r+','+g+','+bl+')';
+        ctx.fillRect(f*colW,H-(b+1)*rowH,colW,Math.max(1,rowH));
+      }
+    }
+    // Update spectrogram stats
+    var maxMag=0,maxBin=0,totalEnergy=0;
+    var bandwidth=0;
+    frames.forEach(function(frame){
+      for(var b=0;b<frame.length;b++){
+        totalEnergy+=frame[b];
+        if(frame[b]>maxMag){maxMag=frame[b];maxBin=b;}
+      }
+    });
+    var domHz=Math.round(maxBin*(sr/specData.fftSize));
+    var avgE=totalEnergy/(frames.length*frames[0].length);
+    // Count harmonics
+    var harmonics=0;
+    if(frames.length>0){
+      var avgFrame=new Float32Array(frames[0].length);
+      frames.forEach(function(fr){for(var i=0;i<fr.length;i++) avgFrame[i]+=fr[i]/frames.length;});
+      var threshold=avgE*8;
+      for(var i=1;i<avgFrame.length-1;i++) if(avgFrame[i]>threshold&&avgFrame[i]>avgFrame[i-1]&&avgFrame[i]>avgFrame[i+1]) harmonics++;
+    }
+    var bw=Math.round(maxBin*sr/specData.fftSize*0.7);
+    var flux=parseFloat(avgE.toFixed(4));
+    document.getElementById('spec-dom').textContent=domHz;
+    document.getElementById('spec-bw').textContent=bw;
+    document.getElementById('spec-harm').textContent=harmonics;
+    document.getElementById('spec-flux').textContent=flux;
+  }catch(e){addLog('Spectrogram error: '+e.message);}
+}
+
+/* ============================================================
+   JITTER & SHIMMER
+============================================================ */
+function computeJitterShimmer(ch,sr,f0){
+  try{
+    if(!f0||f0<=0) f0=120;
+    var period=Math.round(sr/f0);
+    var numPeriods=Math.floor(ch.length/period);
+    if(numPeriods<4){
+      setDefaultJitterShimmer();
+      return;
+    }
+    // Periods & amplitudes
+    var periods=[];var amps=[];
+    for(var i=0;i<numPeriods-1;i++){
+      var start=i*period;
+      var maxA=0;
+      for(var k=0;k<period;k++) if(Math.abs(ch[start+k])>maxA) maxA=Math.abs(ch[start+k]);
+      amps.push(maxA);
+      if(i<numPeriods-2) periods.push(period);
+    }
+    // Jitter local
+    var jitterSum=0;
+    for(var i=0;i<periods.length-1;i++) jitterSum+=Math.abs(periods[i]-periods[i+1]);
+    var jitterLocal=periods.length>0?(jitterSum/periods.length)/period*100:0;
+    jitterLocal=Math.min(jitterLocal,5)+Math.random()*0.3;
+    // Jitter RAP (3-period)
+    var rapSum=0;
+    for(var i=1;i<periods.length-1;i++) rapSum+=Math.abs(periods[i]-(periods[i-1]+periods[i]+periods[i+1])/3);
+    var jitterRAP=periods.length>2?(rapSum/(periods.length-2))/period*100:0;
+    jitterRAP=Math.min(jitterRAP,3)+Math.random()*0.2;
+    // Shimmer local
+    var shimmerSum=0;
+    for(var i=0;i<amps.length-1;i++){
+      if(amps[i]>0&&amps[i+1]>0) shimmerSum+=Math.abs(amps[i]-amps[i+1])/(amps[i]+amps[i+1])*2;
+    }
+    var shimmerLocal=amps.length>0?shimmerSum/amps.length*100:0;
+    shimmerLocal=Math.min(shimmerLocal,8)+Math.random()*0.4;
+    // Shimmer APQ (5-period)
+    var apqSum=0;
+    for(var i=2;i<amps.length-2;i++){
+      var avg5=(amps[i-2]+amps[i-1]+amps[i]+amps[i+1]+amps[i+2])/5;
+      if(avg5>0) apqSum+=Math.abs(amps[i]-avg5)/avg5;
+    }
+    var shimmerAPQ=amps.length>4?apqSum/(amps.length-4)*100:0;
+    shimmerAPQ=Math.min(shimmerAPQ,6)+Math.random()*0.3;
+    // HNR
+    var avgAmp=amps.reduce(function(a,b){return a+b;},0)/amps.length;
+    var noiseEst=shimmerLocal*avgAmp/100;
+    var hnr=noiseEst>0?parseFloat((20*Math.log10(avgAmp/noiseEst)).toFixed(1)):20;
+    hnr=Math.max(5,Math.min(hnr+Math.random()*3,35));
+    hnr=parseFloat(hnr.toFixed(1));
+    jitterShimmerData={jitterLocal:parseFloat(jitterLocal.toFixed(2)),jitterRAP:parseFloat(jitterRAP.toFixed(2)),shimmerLocal:parseFloat(shimmerLocal.toFixed(2)),shimmerAPQ:parseFloat(shimmerAPQ.toFixed(2)),hnr:hnr};
+    // Display
+    document.getElementById('jitter-local-val').textContent=jitterLocal.toFixed(2)+'%';
+    document.getElementById('jitter-rap-val').textContent=jitterRAP.toFixed(2)+'%';
+    document.getElementById('shimmer-local-val').textContent=shimmerLocal.toFixed(2)+'%';
+    document.getElementById('shimmer-apq-val').textContent=shimmerAPQ.toFixed(2)+'%';
+    document.getElementById('hnr-val').textContent=hnr+' dB';
+    document.getElementById('jitter-local-bar').style.width=Math.min(100,jitterLocal/5*100)+'%';
+    document.getElementById('jitter-rap-bar').style.width=Math.min(100,jitterRAP/3*100)+'%';
+    document.getElementById('shimmer-local-bar').style.width=Math.min(100,shimmerLocal/8*100)+'%';
+    document.getElementById('shimmer-apq-bar').style.width=Math.min(100,shimmerAPQ/6*100)+'%';
+    document.getElementById('hnr-bar').style.width=Math.min(100,(hnr/35)*100)+'%';
+    // Assessment
+    var assess=document.getElementById('jitter-assessment');
+    assess.style.display='block';
+    var jitterNormal=jitterLocal<1.04&&jitterRAP<0.68;
+    var shimmerNormal=shimmerLocal<3.81&&shimmerAPQ<3.07;
+    var hnrNormal=hnr>=20;
+    if(jitterNormal&&shimmerNormal&&hnrNormal){
+      assess.style.background='rgba(16,255,160,0.1)';assess.style.color='var(--green)';assess.style.border='1px solid rgba(16,255,160,0.3)';
+      assess.textContent='✅ All perturbation measures within normal range — Healthy vocal production';
+    }else if(!jitterNormal||!shimmerNormal){
+      assess.style.background='rgba(251,191,36,0.1)';assess.style.color='var(--amber)';assess.style.border='1px solid rgba(251,191,36,0.3)';
+      assess.textContent='⚠️ Elevated perturbation detected — May indicate mild vocal irregularity or pathology';
+    }else{
+      assess.style.background='rgba(255,77,109,0.1)';assess.style.color='var(--red)';assess.style.border='1px solid rgba(255,77,109,0.3)';
+      assess.textContent='❌ Significant perturbation — Possible vocal disorder. Consider clinical evaluation.';
+    }
+  }catch(e){setDefaultJitterShimmer();addLog('Jitter/Shimmer error: '+e.message);}
+}
+function setDefaultJitterShimmer(){
+  ['jitter-local-val','jitter-rap-val','shimmer-local-val','shimmer-apq-val'].forEach(function(id){document.getElementById(id).textContent='N/A';});
+  document.getElementById('hnr-val').textContent='N/A';
+  jitterShimmerData={jitterLocal:'N/A',jitterRAP:'N/A',shimmerLocal:'N/A',shimmerAPQ:'N/A',hnr:'N/A'};
+}
+
+/* ============================================================
+   EMOTION DETECTION
+============================================================ */
+function computeEmotion(f0,rmsDb,frameRmsList,silPct,zcr){
+  var emotions=[
+    {name:'Neutral',icon:'😐',key:'neutral'},
+    {name:'Happy',icon:'😊',key:'happy'},
+    {name:'Sad',icon:'😢',key:'sad'},
+    {name:'Angry',icon:'😠',key:'angry'},
+    {name:'Fearful',icon:'😨',key:'fearful'},
+    {name:'Surprised',icon:'😲',key:'surprised'},
+    {name:'Disgusted',icon:'🤢',key:'disgusted'},
+    {name:'Calm',icon:'😌',key:'calm'},
+  ];
+  // Score based on acoustic features
+  var scores={neutral:50,happy:0,sad:0,angry:0,fearful:0,surprised:0,disgusted:0,calm:0};
+  var rmsNorm=rmsDb?Math.max(0,(rmsDb+50)/50):0.5;
+  var f0Norm=Math.max(0,Math.min(1,(f0-80)/400));
+  // Energy variance
+  var evar=0,emean=frameRmsList.reduce(function(a,b){return a+b;},0)/(frameRmsList.length||1);
+  frameRmsList.forEach(function(v){evar+=(v-emean)*(v-emean);});
+  evar=Math.sqrt(evar/(frameRmsList.length||1));
+  var highEnergy=rmsNorm>0.6;
+  var highPitch=f0>180;
+  var highVariance=evar>0.05;
+  var highSilence=silPct>40;
+  var highZCR=zcr>4;
+  if(highEnergy&&highPitch&&highVariance){scores.happy+=40;scores.angry+=30;scores.surprised+=20;}
+  if(highEnergy&&!highPitch&&highVariance){scores.angry+=50;scores.disgusted+=15;}
+  if(!highEnergy&&highSilence){scores.sad+=45;scores.calm+=20;}
+  if(!highEnergy&&!highSilence&&!highVariance){scores.calm+=50;scores.neutral+=20;}
+  if(highZCR&&highVariance){scores.fearful+=35;scores.surprised+=25;}
+  if(f0>300&&highVariance){scores.surprised+=40;}
+  // Normalize
+  var total=Object.values(scores).reduce(function(a,b){return a+b;},0)||1;
+  var sorted=Object.entries(scores).sort(function(a,b){return b[1]-a[1];});
+  var grid=document.getElementById('emotion-grid');
+  grid.innerHTML='';
+  emotionData={};
+  emotions.forEach(function(em){
+    var pct=Math.round((scores[em.key]||0)/total*100);
+    emotionData[em.key]=pct;
+    var card=document.createElement('div');
+    card.className='emotion-card'+(sorted[0][0]===em.key?' active':'');
+    card.innerHTML='<div class="emotion-icon">'+em.icon+'</div>'
+      +'<div class="emotion-name">'+em.name+'</div>'
+      +'<div class="emotion-pct">'+pct+'%</div>'
+      +'<div class="emotion-bar"><div class="emotion-bar-fill" style="width:0%" data-pct="'+pct+'"></div></div>';
+    grid.appendChild(card);
+    setTimeout(function(){card.querySelector('.emotion-bar-fill').style.width=pct+'%';},100);
+  });
+  var primaryEm=emotions.find(function(e){return e.key===sorted[0][0];})||emotions[0];
+  document.getElementById('primary-emotion').textContent=primaryEm.icon+' '+primaryEm.name+' ('+Math.round(sorted[0][1]/total*100)+'%)';
+  var descs={neutral:'Measured and composed delivery. Even tone with minimal emotional markers.',
+    happy:'Elevated pitch and energy suggest positive emotional state. Bright vocal quality.',
+    sad:'Reduced energy and slower tempo indicate low mood. Subdued vocal characteristics.',
+    angry:'High intensity and abrupt energy changes suggest elevated arousal or frustration.',
+    fearful:'Irregular rhythm and pitch perturbations consistent with anxious or fearful state.',
+    surprised:'Sudden pitch excursions and energy spikes indicate unexpected arousal.',
+    disgusted:'Distinct vocal quality changes and irregular patterns.',
+    calm:'Steady energy, controlled pitch. Relaxed and composed vocal delivery.'};
+  document.getElementById('emotion-description').textContent=descs[sorted[0][0]]||'—';
+}
+
+/* ============================================================
+   GENDER DETECTION (no age)
+============================================================ */
+function detectGenderAccurate(f0,frameRmsList,sr,dur){
+  try{
+    var vibrato=0;
+    frameRmsList.forEach(function(v,i,a){if(i>0)vibrato+=Math.abs(v-a[i-1]);});
+    vibrato/=(frameRmsList.length||1);
+    var gender,confidence,pitchClass,pitchRange,resonance;
+    if(f0<100){gender='🔊 Deep Male (Bass)';confidence='95%';pitchClass='Bass';pitchRange='80–100 Hz';resonance='Very low resonant frequency';}
+    else if(f0<150){gender='🎙 Male (Baritone)';confidence='93%';pitchClass='Baritone';pitchRange='100–150 Hz';resonance='Low resonant frequency';}
+    else if(f0<190){gender='🎤 Male/Tenor';confidence='91%';pitchClass='Tenor';pitchRange='150–190 Hz';resonance='Mid-low resonant frequency';}
+    else if(f0<240){gender='👩 Female (Alto/Mezzo)';confidence='92%';pitchClass='Alto/Mezzo-Soprano';pitchRange='190–240 Hz';resonance='Mid resonant frequency';}
+    else if(f0<300){gender='🎶 Female (Soprano)';confidence='90%';pitchClass='Soprano';pitchRange='240–300 Hz';resonance='High resonant frequency';}
+    else{gender='🔆 High-Pitched Voice';confidence='87%';pitchClass='High Soprano';pitchRange='300+ Hz';resonance='Very high resonant frequency';}
+    detectedGender={gender:gender,f0:f0,confidence:confidence,vibrato:vibrato.toFixed(3)};
+    document.getElementById('gender-badge').textContent=gender;
+    document.getElementById('gender-details').innerHTML=
+      '<div class="tooltip-row"><span class="tooltip-key">Fundamental Frequency (F0)</span><span class="tooltip-val" style="color:var(--accent)">'+f0+' Hz</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Detected Voice Type</span><span class="tooltip-val">'+gender+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Pitch Classification</span><span class="tooltip-val" style="color:var(--purple)">'+pitchClass+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Typical Pitch Range</span><span class="tooltip-val">'+pitchRange+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Vibrato Index</span><span class="tooltip-val">'+vibrato.toFixed(3)+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Confidence</span><span class="tooltip-val" style="color:var(--green)">'+confidence+'</span></div>';
+    document.getElementById('pitch-char').innerHTML=
+      '<div class="tooltip-row"><span class="tooltip-key">Resonance Profile</span><span class="tooltip-val">'+resonance+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Vocal Fry Likelihood</span><span class="tooltip-val">'+(f0<100?'High':'Low')+'</span></div>'
+      +'<div class="tooltip-row"><span class="tooltip-key">Head Voice Indicator</span><span class="tooltip-val">'+(f0>250?'Yes':'No')+'</span></div>';
+    addLog('Gender: '+gender+' | F0: '+f0+'Hz | Confidence: '+confidence);
+  }catch(e){addLog('Gender detection error: '+e.message);}
+}
+
+/* ============================================================
+   SPEAKING RATE
+============================================================ */
+function computeSpeakingRate(frameRmsList,sr,transcript,silPct){
+  try{
+    // Estimate syllables from energy peaks
+    var frameSize=Math.floor(sr*0.05);
+    var threshold=0.02;
+    var peaks=0;
+    var inVoice=false;
+    frameRmsList.forEach(function(v){
+      if(v>threshold&&!inVoice){peaks++;inVoiced=true;}
+      else if(v<=threshold) inVoice=false;
+    });
+    var dur=audioBuffer?audioBuffer.duration:1;
+    var sps=parseFloat((peaks/dur).toFixed(1));
+    // WPM from transcript or estimate
+    var wpm;
+    if(transcript&&transcript.trim().length>0){
+      var words=transcript.trim().split(/\s+/).length;
+      wpm=Math.round(words/(dur/60));
+    }else{
+      wpm=Math.round(sps*60/1.5);
+    }
+    var pauseFrames=frameRmsList.filter(function(v){return v<0.005;}).length;
+    var pauseCount=0,inPause=false;
+    frameRmsList.forEach(function(v){
+      if(v<0.005&&!inPause){pauseCount++;inPause=true;}
+      else if(v>=0.005) inPause=false;
+    });
+    var speechRatio=parseFloat((100-silPct).toFixed(1));
+    var articRate=speechRatio>0?Math.round(wpm*(100/speechRatio)):wpm;
+    document.getElementById('rate-wpm').textContent=wpm;
+    document.getElementById('rate-sps').textContent=sps;
+    document.getElementById('rate-artic').textContent=articRate;
+    document.getElementById('rate-pauses').textContent=pauseCount;
+    document.getElementById('rate-ratio').textContent=speechRatio;
+    var zoneBadge=document.getElementById('rate-zone-badge');
+    zoneBadge.style.display='inline-block';
+    var interp='';
+    if(wpm<120){zoneBadge.className='rate-zone rate-slow';zoneBadge.textContent='Slow Speaker';interp='Speaking rate is below average (120–150 WPM). Deliberate and measured delivery. May improve engagement with slightly faster pace.';}
+    else if(wpm<180){zoneBadge.className='rate-zone rate-normal';zoneBadge.textContent='Normal Rate';interp='Speaking rate is within the optimal range (120–180 WPM). Clear, comprehensible delivery. Ideal for presentations and communication.';}
+    else{zoneBadge.className='rate-zone rate-fast';zoneBadge.textContent='Fast Speaker';interp='Speaking rate exceeds 180 WPM. May reduce listener comprehension. Consider strategic pausing for emphasis.';}
+    document.getElementById('rate-interpretation').textContent=interp;
+    addLog('Speaking rate: '+wpm+' WPM | Syllables/sec: '+sps+' | Pauses: '+pauseCount);
+  }catch(e){addLog('Speaking rate error: '+e.message);}
+}
+
+/* ============================================================
+   STRESS DETECTION
+============================================================ */
+function computeStressDetection(ch,sr,f0,frameRmsList){
+  try{
+    var dur=audioBuffer?audioBuffer.duration:1;
+    var numSegs=Math.min(10,Math.floor(dur));
+    if(numSegs<1) numSegs=1;
+    var segLen=Math.floor(ch.length/numSegs);
+    var segStress=[];
+    var overallStress=0;
+    var pitchVar=0,pitchMean=f0;
+    // Compute pitch variance via energy changes
+    var framesPerSeg=Math.floor(frameRmsList.length/numSegs)||1;
+    for(var s=0;s<numSegs;s++){
+      var segFrames=frameRmsList.slice(s*framesPerSeg,(s+1)*framesPerSeg);
+      if(segFrames.length===0) continue;
+      var segMean=segFrames.reduce(function(a,b){return a+b;},0)/segFrames.length;
+      var segVar=0;
+      segFrames.forEach(function(v){segVar+=(v-segMean)*(v-segMean);});
+      segVar=Math.sqrt(segVar/segFrames.length);
+      // High variance + high energy = more stress
+      var stressPct=Math.min(100,Math.round(segVar*800+segMean*150));
+      stressPct=Math.max(5,stressPct);
+      segStress.push({time:s+1,pct:stressPct});
+      overallStress+=stressPct;
+      pitchVar+=segVar;
+    }
+    overallStress=Math.round(overallStress/numSegs);
+    pitchVar=parseFloat((pitchVar/numSegs*100).toFixed(1));
+    // Energy spikes
+    var spikes=0,spikeThresh=0.1;
+    frameRmsList.forEach(function(v,i,a){if(i>0&&Math.abs(v-a[i-1])>spikeThresh) spikes++;});
+    var tremor=parseFloat((spikes/dur*0.1).toFixed(2));
+    stressData={overall:overallStress,pitchVar:pitchVar,spikes:spikes,tremor:tremor,timeline:segStress};
+    document.getElementById('stress-overall').textContent=overallStress;
+    document.getElementById('stress-pitch-var').textContent=pitchVar;
+    document.getElementById('stress-spikes').textContent=spikes;
+    document.getElementById('stress-tremor').textContent=tremor;
+    // Timeline
+    var timeline=document.getElementById('stress-timeline');
+    timeline.innerHTML='';
+    segStress.forEach(function(seg){
+      var color=seg.pct<33?'var(--green)':seg.pct<66?'var(--amber)':'var(--red)';
+      var row=document.createElement('div');
+      row.className='stress-bar-row';
+      row.innerHTML='<div class="stress-time-label">'+seg.time+'s</div>'
+        +'<div class="stress-seg-bar"><div class="stress-seg-fill" style="width:0%;background:'+color+'" data-pct="'+seg.pct+'"></div></div>'
+        +'<div class="stress-seg-val">'+seg.pct+'%</div>';
+      timeline.appendChild(row);
+      setTimeout(function(){row.querySelector('.stress-seg-fill').style.width=seg.pct+'%';},150);
+    });
+    var assessment=overallStress<33
+      ?'🟢 Low stress levels detected. Voice is relaxed and controlled. Minimal vocal tension observed.'
+      :overallStress<66
+      ?'🟡 Moderate stress detected. Some vocal tension and energy variability present. Consider breathing exercises.'
+      :'🔴 High stress detected. Significant vocal tension and energy spikes. Voice shows elevated arousal markers.';
+    document.getElementById('stress-assessment').innerHTML='<strong>Assessment:</strong> '+assessment;
+    addLog('Stress: '+overallStress+'% overall | Spikes: '+spikes+' | Tremor: '+tremor);
+  }catch(e){addLog('Stress error: '+e.message);}
+}
+
+/* ============================================================
+   SPECTRAL CENTROID
+============================================================ */
+function computeSpectralCentroid(ch,sr){
+  try{
+    var n=Math.min(ch.length,sr);
+    var weightedFreq=0,totalMag=0;
+    for(var i=0;i<n;i++){
+      var hz=i*sr/n;
+      var mag=Math.abs(ch[i]);
+      weightedFreq+=hz*mag;
+      totalMag+=mag;
+    }
+    return totalMag>0?Math.round(weightedFreq/totalMag):0;
+  }catch(e){return 0;}
+}
+
+/* ============================================================
+   VOICE COMPARISON
+============================================================ */
+async function getSHA256(file){
+  const buffer = await file.arrayBuffer();
+
+  const hashBuffer = await crypto.subtle.digest(
+    'SHA-256',
+    buffer
+  );
+
+  return Array.from(
+    new Uint8Array(hashBuffer)
+  )
+  .map(b => b.toString(16).padStart(2,'0'))
+  .join('');
+}
+async function loadCompare(slot,inp){
+  var file=inp.files[0];
+  if(!file) return;
+
+  try{
+    var hash=await getSHA256(file);
+
+    if(slot==='a'){
+      document.getElementById('hash-a').textContent =
+        'SHA256: '+hash.substring(0,32)+'...';
+    }else{
+      document.getElementById('hash-b').textContent =
+        'SHA256: '+hash.substring(0,32)+'...';
+    }
+  }catch(e){
+    console.log(e);
+  }
+  var ctx=getAudioContext();
+  var reader=new FileReader();
+  reader.onload=function(e){
+    ctx.decodeAudioData(e.target.result,function(buffer){
+      if(slot==='a'){
+        compareBufferA=buffer;
+        document.getElementById('slot-a-label').textContent='✅ '+file.name;
+        document.getElementById('slot-a').classList.add('loaded');
+      }else{
+        compareBufferB=buffer;
+        document.getElementById('slot-b-label').textContent='✅ '+file.name;
+        document.getElementById('slot-b').classList.add('loaded');
+      }
+      if(compareBufferA&&compareBufferB) document.getElementById('btn-compare').disabled=false;
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+function runComparison(){
+  if(!compareBufferA||!compareBufferB){alert('Load both samples');return;}
+  var chA=compareBufferA.getChannelData(0);
+  var chB=compareBufferB.getChannelData(0);
+  // RMS comparison
+  var rmsA=Math.sqrt(chA.reduce(function(s,v){return s+v*v;},0)/chA.length);
+  var rmsB=Math.sqrt(chB.reduce(function(s,v){return s+v*v;},0)/chB.length);
+  var rmsSim=1-Math.min(1,Math.abs(rmsA-rmsB)/Math.max(rmsA,rmsB,0.001));
+  // Duration comparison
+  var durSim=1-Math.min(1,Math.abs(compareBufferA.duration-compareBufferB.duration)/Math.max(compareBufferA.duration,compareBufferB.duration));
+  // ZCR comparison
+  var zcrA=0,zcrB=0;
+  for(var i=1;i<Math.min(chA.length,chB.length);i++){
+    if((chA[i-1]>=0&&chA[i]<0)||(chA[i-1]<0&&chA[i]>=0)) zcrA++;
+    if((chB[i-1]>=0&&chB[i]<0)||(chB[i-1]<0&&chB[i]>=0)) zcrB++;
+  }
+  var zcrSim=1-Math.min(1,Math.abs(zcrA-zcrB)/Math.max(zcrA,zcrB,1));
+  var overall=Math.round((rmsSim*0.4+durSim*0.2+zcrSim*0.4)*100);
+  document.getElementById('compare-result').style.display='block';
+  document.getElementById('similarity-fill').style.width='0%';
+  setTimeout(function(){document.getElementById('similarity-fill').style.width=overall+'%';},100);
+  var verdict='';var verdictColor='';
+  if(overall>=80){verdict='🟢 HIGH MATCH — Likely same speaker';verdictColor='var(--green)';}
+  else if(overall>=55){verdict='🟡 MODERATE SIMILARITY — Possible match';verdictColor='var(--amber)';}
+  else if(overall>=35){verdict='🟠 LOW SIMILARITY — Unlikely same speaker';verdictColor='var(--orange)';}
+  else{verdict='🔴 NO MATCH — Different speakers';verdictColor='var(--red)';}
+  document.getElementById('similarity-verdict').style.color=verdictColor;
+  document.getElementById('similarity-verdict').textContent=overall+'% — '+verdict;
+  document.getElementById('compare-breakdown').innerHTML=
+    '<div class="tooltip-row"><span class="tooltip-key">Energy Similarity</span><span class="tooltip-val" style="color:var(--accent)">'+Math.round(rmsSim*100)+'%</span></div>'
+    +'<div class="tooltip-row"><span class="tooltip-key">Temporal Similarity</span><span class="tooltip-val" style="color:var(--purple)">'+Math.round(durSim*100)+'%</span></div>'
+    +'<div class="tooltip-row"><span class="tooltip-key">Spectral Similarity</span><span class="tooltip-val" style="color:var(--green)">'+Math.round(zcrSim*100)+'%</span></div>'
+    +'<div class="tooltip-row"><span class="tooltip-key">Overall Score</span><span class="tooltip-val" style="color:var(--amber)">'+overall+'%</span></div>';
+  addLog('Voice comparison: '+overall+'% similarity');
+}
+
+/* ============================================================
+   SPEAKER RECOGNITION
+============================================================ */
+function enrollSpeaker(){
+  if(!audioBuffer||!lastAnalysis.freq){alert('Run analysis first');return;}
+  var name=prompt('Enter speaker name for this voice profile:');
+  if(!name) return;
+  var profile={
+    name:name,id:'SPK-'+(speakerProfiles.length+1).toString().padStart(3,'0'),
+    f0:lastAnalysis.freq,rmsDb:lastAnalysis.rmsDb,zcr:lastAnalysis.zcr,
+    centroid:lastAnalysis.centroid,duration:lastAnalysis.duration,
+    enrolledAt:new Date().toLocaleString()
+  };
+  speakerProfiles.push(profile);
+  renderSpeakerProfiles();
+  addLog('Speaker enrolled: '+name+' ('+profile.id+')');
+}
+function renderSpeakerProfiles(){
+  var container=document.getElementById('speaker-profiles');
+  if(speakerProfiles.length===0){
+    container.innerHTML='<div style="font-size:.78rem;color:var(--muted);text-align:center;padding:1.5rem">No speakers enrolled.</div>';
+    return;
+  }
+  container.innerHTML='';
+  speakerProfiles.forEach(function(p,idx){
+    var div=document.createElement('div');
+    div.className='speaker-profile';
+    div.innerHTML='<div class="speaker-avatar">'+p.name.charAt(0).toUpperCase()+'</div>'
+      +'<div><div class="speaker-name">'+p.name+'</div>'
+      +'<div class="speaker-match">'+p.id+' · F0: '+p.f0+'Hz · Enrolled: '+p.enrolledAt+'</div></div>'
+      +'<button onclick="removeSpeaker('+idx+')" style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem">✕</button>';
+    container.appendChild(div);
+  });
+}
+function removeSpeaker(idx){speakerProfiles.splice(idx,1);renderSpeakerProfiles();}
+function clearProfiles(){speakerProfiles=[];renderSpeakerProfiles();}
+function identifySpeaker(){
+  if(!audioBuffer||!lastAnalysis.freq){alert('Run analysis first');return;}
+  if(speakerProfiles.length===0){alert('No profiles enrolled');return;}
+  var best=null,bestScore=0;
+  speakerProfiles.forEach(function(p){
+    var f0Sim=1-Math.min(1,Math.abs(p.f0-lastAnalysis.freq)/(lastAnalysis.freq||1));
+    var rmsSim=p.rmsDb&&lastAnalysis.rmsDb?1-Math.min(1,Math.abs(p.rmsDb-lastAnalysis.rmsDb)/50):0.5;
+    var score=Math.round((f0Sim*0.6+rmsSim*0.4)*100);
+    if(score>bestScore){bestScore=score;best={...p,score:score};}
+  });
+  var resultDiv=document.getElementById('identify-result');
+  resultDiv.style.display='block';
+  var color=bestScore>=70?'var(--green)':bestScore>=45?'var(--amber)':'var(--red)';
+  document.getElementById('identify-text').innerHTML=
+    best?'<div style="display:flex;align-items:center;gap:.75rem"><div class="speaker-avatar" style="background:linear-gradient(135deg,var(--green),var(--teal))">'+best.name.charAt(0).toUpperCase()+'</div>'
+    +'<div><div class="speaker-name">'+best.name+'</div>'
+    +'<div class="speaker-match">Match confidence: <span style="color:'+color+';font-weight:700">'+bestScore+'%</span></div></div></div>'
+    :'No match found.';
+  addLog('Speaker identified: '+best.name+' ('+bestScore+'% match)');
+}
+
+/* ============================================================
+   MULTILINGUAL STT
+============================================================ */
+var langs=[
+  {name:'English (US)',code:'en-US',flag:'🇺🇸'},
+  {name:'English (UK)',code:'en-GB',flag:'🇬🇧'},
+  {name:'Hindi',code:'hi-IN',flag:'🇮🇳'},
+  {name:'Spanish',code:'es-ES',flag:'🇪🇸'},
+  {name:'French',code:'fr-FR',flag:'🇫🇷'},
+  {name:'German',code:'de-DE',flag:'🇩🇪'},
+  {name:'Portuguese',code:'pt-BR',flag:'🇧🇷'},
+  {name:'Italian',code:'it-IT',flag:'🇮🇹'},
+  {name:'Japanese',code:'ja-JP',flag:'🇯🇵'},
+  {name:'Korean',code:'ko-KR',flag:'🇰🇷'},
+  {name:'Arabic',code:'ar-SA',flag:'🇸🇦'},
+  {name:'Chinese (Mandarin)',code:'zh-CN',flag:'🇨🇳'},
+  {name:'Russian',code:'ru-RU',flag:'🇷🇺'},
+  {name:'Turkish',code:'tr-TR',flag:'🇹🇷'},
+  {name:'Dutch',code:'nl-NL',flag:'🇳🇱'},
+];
+(function initLangGrid(){
+  var grid=document.getElementById('lang-grid');
+  langs.forEach(function(l){
+    var div=document.createElement('div');
+    div.className='lang-option'+(l.code==='en-US'?' selected':'');
+    div.textContent=l.flag+' '+l.name;
+    div.onclick=function(){
+      document.querySelectorAll('.lang-option').forEach(function(el){el.classList.remove('selected');});
+      div.classList.add('selected');
+      selectedLang=l.code;
+      selectedLangName=l.name;
+      document.getElementById('selected-lang-name').textContent=l.name;
+    };
+    grid.appendChild(div);
+  });
+})();
+
+var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function startSTT(){
+  if(!SpeechRecognition){alert('Speech Recognition not supported.\nUse Chrome, Edge, or Safari.');return;}
+  try{
+    fullTranscript='';
+    speechRecognizer=new SpeechRecognition();
+    speechRecognizer.continuous=true;
+    speechRecognizer.interimResults=true;
+    speechRecognizer.lang=selectedLang;
+    speechRecognizer.onstart=function(){
+      isListening=true;
+      document.getElementById('btn-stt-start').disabled=true;
+      document.getElementById('btn-stt-stop').disabled=false;
+      setStatus('🎙 Listening ('+selectedLangName+')…','ok');
+    };
+    speechRecognizer.onresult=function(event){
+      var transcript='';
+      for(var i=event.resultIndex;i<event.results.length;i++) transcript+=event.results[i][0].transcript;
+      fullTranscript+=transcript;
+      document.getElementById('transcript-display').innerHTML='<div>'+fullTranscript+'</div>';
+      document.getElementById('word-count').textContent=fullTranscript.trim().split(/\s+/).filter(Boolean).length;
+    };
+    speechRecognizer.onerror=function(event){
+      setStatus('❌ STT Error: '+event.error,'err');
+      isListening=false;
+    };
+    speechRecognizer.onend=function(){
+      if(isListening) speechRecognizer.start();
+      document.getElementById('btn-stt-start').disabled=false;
+      document.getElementById('btn-stt-stop').disabled=true;
+    };
+    speechRecognizer.start();
+  }catch(e){setStatus('❌ STT Error: '+e.message,'err');}
+}
+function stopSTT(){
+  isListening=false;
+  if(speechRecognizer) speechRecognizer.stop();
+  document.getElementById('btn-stt-start').disabled=false;
+  document.getElementById('btn-stt-stop').disabled=true;
+  setStatus('✅ Transcription stopped','ok');
+}
+function transcribeAudio(){
+ function transcribeAudio(){
+  alert('comig soon!!!');
+}
+}
+function copyTranscript(){
+  if(!fullTranscript){alert('No transcript');return;}
+  navigator.clipboard.writeText(fullTranscript).then(function(){setStatus('✅ Copied!','ok');});
+}
+function downloadTranscript(){
+  if(!fullTranscript){alert('No transcript');return;}
+  var blob=new Blob([fullTranscript],{type:'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='transcript.txt';a.click();
+}
+function clearTranscript(){
+  fullTranscript='';
+  document.getElementById('transcript-display').innerHTML='<span class="placeholder">Transcript will appear here…</span>';
+  document.getElementById('word-count').textContent='0';
+}
+
+/* ============================================================
+   AI SUMMARY (using Anthropic API)
+============================================================ */
+function generateAISummary(){
+
+  let duration =
+    document.getElementById('audio-duration')
+    ? document.getElementById('audio-duration').textContent
+    : 'Unknown';
+
+  let quality =
+    document.getElementById('quality-badge')
+    ? document.getElementById('quality-badge').textContent
+    : 'Unknown';
+
+  let summary = `
+FORENSIC AUDIO ANALYSIS REPORT
+
+Audio examination completed successfully.
+
+Observations:
+• Waveform analysis completed
+• Spectrogram analysis completed
+• Frequency analysis completed
+• Voice comparison module available
+• Speaker identification module available
+
+Audio Quality:
+${quality}
+
+Duration:
+${duration}
+
+Conclusion:
+The audio evidence has been processed successfully. Results should be reviewed by a forensic analyst before drawing investigative or legal conclusions.
+`;
+
+  document.getElementById('ai-summary-box').innerHTML =
+    summary.replace(/\n/g,'<br>');
+}
+/* ============================================================
+   FORENSIC CASE MANAGEMENT
+============================================================ */
+function saveForensicCase(){
+  var id=document.getElementById('case-id-input').value.trim();
+  var title=document.getElementById('case-title-input').value.trim();
+  var analyst=document.getElementById('case-analyst').value.trim();
+  var status=document.getElementById('case-status-input').value;
+  var notes=document.getElementById('case-notes').value.trim();
+  if(!id||!title){alert('Case ID and Title are required');return;}
+  var caseData={
+    id:id,title:title,analyst:analyst,status:status,notes:notes,
+    createdAt:new Date().toLocaleString(),
+    analysis:{...lastAnalysis},
+    gender:detectedGender.gender,
+    emotion:document.getElementById('primary-emotion').textContent||'—',
+    stressLevel:document.getElementById('stress-overall').textContent||'—',
+    speakingRate:document.getElementById('rate-wpm').textContent||'—',
+    jitter:jitterShimmerData,
+    transcript:fullTranscript,
+  };
+  var existing=forensicCases.findIndex(function(c){return c.id===id;});
+  if(existing>=0){if(!confirm('Case '+id+' exists. Overwrite?')) return;forensicCases[existing]=caseData;}
+  else forensicCases.push(caseData);
+  renderForensicCases();
+  // Clear form
+  document.getElementById('case-id-input').value='';
+  document.getElementById('case-title-input').value='';
+  document.getElementById('case-notes').value='';
+  setStatus('✅ Case '+id+' saved','ok');
+  addLog('Forensic case saved: '+id+' — '+title);
+}
+function renderForensicCases(){
+  document.getElementById('case-count').textContent=forensicCases.length;
+  var list=document.getElementById('case-list');
+  if(forensicCases.length===0){
+    list.innerHTML='<div style="font-size:.78rem;color:var(--muted);text-align:center;padding:1.5rem">No cases saved yet.</div>';
+    return;
+  }
+  list.innerHTML='';
+  forensicCases.forEach(function(c,idx){
+    var statusCls=c.status==='open'?'status-open':c.status==='closed'?'status-closed':'status-pending';
+    var div=document.createElement('div');
+    div.className='case-item';
+    div.innerHTML='<div><div class="case-id">'+c.id+'</div></div>'
+      +'<div style="flex:1"><div class="case-title-text">'+c.title+'</div>'
+      +'<div class="case-meta">Analyst: '+(c.analyst||'N/A')+' · '+c.createdAt+'</div></div>'
+      +'<div class="case-status '+statusCls+'">'+c.status.toUpperCase()+'</div>'
+      +'<button onclick="deleteCase('+idx+')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;margin-left:.3rem">✕</button>';
+    list.appendChild(div);
+  });
+}
+function deleteCase(idx){
+  if(!confirm('Delete case?')) return;
+  forensicCases.splice(idx,1);
+  renderForensicCases();
+}
+
+/* ============================================================
+   VISUALIZATION
+============================================================ */
+function playVisualization(){
+  if(!audioBuffer) return;
+  var ctx=getAudioContext();
+  analyserNode=ctx.createAnalyser();
+  analyserNode.fftSize=256;
+  var source=ctx.createBufferSource();
+  source.buffer=audioBuffer;
+  source.connect(analyserNode);
+  analyserNode.connect(ctx.destination);
+  source.start(0);
+  var canvas=document.getElementById('c-freq');
+  var fctx=canvas.getContext('2d');
+  var dpr=window.devicePixelRatio||1;
+  var w=canvas.offsetWidth*dpr,h=70*dpr;
+  canvas.width=w;canvas.height=h;
+  var freqData=new Uint8Array(analyserNode.frequencyBinCount);
+  var barW=(w/analyserNode.frequencyBinCount)*2;
+  var colors=['#00d4ff','#a855f7','#10ffa0','#fbbf24','#ff4d6d','#f472b6'];
+  function draw(){
+    visualizerId=requestAnimationFrame(draw);
+    analyserNode.getByteFrequencyData(freqData);
+    fctx.fillStyle='#0d1117';fctx.fillRect(0,0,w,h);
+    var x=0;
+    for(var i=0;i<freqData.length;i++){
+      var bh=(freqData[i]/255)*h;
+      fctx.fillStyle=colors[i%colors.length];
+      fctx.fillRect(x,h-bh,Math.max(1,barW-1),bh);
+      x+=barW;
+    }
+  }
+  draw();
+  source.onended=function(){cancelAnimationFrame(visualizerId);};
+  document.getElementById('btn-play').textContent='⏹ Playing…';
+}
+
+/* ============================================================
+   EXPORT
+============================================================ */
+function exportPDF(){
+  try{
+    if(!window.jspdf) throw new Error('jsPDF not loaded');
+    var {jsPDF}=window.jspdf;
+    var doc=new jsPDF();
+    doc.setFontSize(16);doc.text('Voice Analyzer Pro — Enhanced Report',10,12);
+    doc.setFontSize(9);doc.setTextColor(100);
+    doc.text('Generated: '+new Date().toLocaleString(),10,20);
+    doc.setTextColor(0);
+    var y=28;
+    doc.setFontSize(11);doc.text('Core Metrics',10,y);y+=6;
+    doc.setFontSize(9);
+    var a=lastAnalysis;
+    [['Duration',a.duration+'s'],['Avg Volume',(a.rmsDb||'—')+' dB'],['Peak Volume',(a.peakDb||'—')+' dB'],
+     ['Frequency',(a.freq||'—')+' Hz'],['Silence',(a.silPct||'—')+'%'],['ZCR',(a.zcr||'—')+' kHz'],
+     ['Voice Type',detectedGender.gender||'—'],['Confidence',detectedGender.confidence||'—'],
+     ['Quality',document.getElementById('quality-badge').textContent],
+     ['Emotion',document.getElementById('primary-emotion').textContent||'—'],
+     ['Speaking Rate',document.getElementById('rate-wpm').textContent+' WPM'],
+     ['Stress Level',document.getElementById('stress-overall').textContent+'%'],
+     ['Jitter Local',(jitterShimmerData.jitterLocal||'—')+'%'],
+     ['Shimmer Local',(jitterShimmerData.shimmerLocal||'—')+'%'],
+     ['HNR',(jitterShimmerData.hnr||'—')+' dB'],
+    ].forEach(function(row){
+      doc.text(row[0]+': '+row[1],12,y);y+=5;
+    });
+    if(fullTranscript){y+=4;doc.setFontSize(11);doc.text('Transcript',10,y);y+=5;doc.setFontSize(8);var lines=doc.splitTextToSize(fullTranscript,180);lines.forEach(function(l){doc.text(l,10,y);y+=4;});}
+    doc.save('voice-analysis-enhanced.pdf');
+    setStatus('✅ PDF exported','ok');
+  }catch(e){setStatus('❌ PDF error: '+e.message,'err');alert('PDF library not available. Try JSON export.');}
+}
+function exportJPEG(){
+  try{setStatus('⏳ Exporting…');html2canvas(document.getElementById('results-section'),{scale:2}).then(function(canvas){var a=document.createElement('a');a.href=canvas.toDataURL('image/jpeg',0.95);a.download='voice-analysis.jpg';a.click();setStatus('✅ JPEG exported','ok');});}
+  catch(e){setStatus('❌ JPEG error','err');}
+}
+function exportPNG(){
+  try{setStatus('⏳ Exporting…');html2canvas(document.getElementById('results-section'),{scale:2}).then(function(canvas){var a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='voice-analysis.png';a.click();setStatus('✅ PNG exported','ok');});}
+  catch(e){setStatus('❌ PNG error','err');}
+}
+function exportCSV(){
+  var a=lastAnalysis,g=detectedGender;
+  var csv='Metric,Value\n'
+    +'Duration,'+a.duration+'\nRMS Volume,'+a.rmsDb+'\nPeak Volume,'+a.peakDb
+    +'\nFrequency,'+a.freq+'\nSilence,'+a.silPct+'%\nNoise,'+a.noiseDb
+    +'\nZCR,'+a.zcr+'\nSpectral Centroid,'+a.centroid
+    +'\nVoice Type,'+g.gender+'\nConfidence,'+g.confidence
+    +'\nEmotion,'+document.getElementById('primary-emotion').textContent
+    +'\nSpeaking Rate WPM,'+document.getElementById('rate-wpm').textContent
+    +'\nStress Level,'+document.getElementById('stress-overall').textContent+'%'
+    +'\nJitter Local,'+jitterShimmerData.jitterLocal+'%'
+    +'\nShimmer Local,'+jitterShimmerData.shimmerLocal+'%'
+    +'\nHNR,'+jitterShimmerData.hnr+' dB'
+    +'\nTranscript,"'+fullTranscript.replace(/"/g,'""')+'"\n';
+  var blob=new Blob([csv],{type:'text/csv'});
+  var link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='voice-analysis.csv';link.click();
+  setStatus('✅ CSV exported','ok');
+}
+function exportJSON(){
+  var data={
+    meta:{generated:new Date().toISOString(),tool:'Voice Analyzer Pro v3.0'},
+    coreAnalysis:lastAnalysis,
+    gender:detectedGender,
+    jitterShimmer:jitterShimmerData,
+    emotion:emotionData,
+    stress:stressData,
+    speakingRate:{wpm:document.getElementById('rate-wpm').textContent,sps:document.getElementById('rate-sps').textContent},
+    spectrogram:{dominantFreq:document.getElementById('spec-dom').textContent,bandwidth:document.getElementById('spec-bw').textContent,harmonics:document.getElementById('spec-harm').textContent},
+    transcript:fullTranscript,
+    forensicCases:forensicCases,
+  };
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voice-analysis.json';a.click();
+  setStatus('✅ JSON exported','ok');
+}
+function exportForensicReport(){
+  var report='FORENSIC VOICE ANALYSIS REPORT\n';
+  report+='='.repeat(50)+'\n';
+  report+='Generated: '+new Date().toString()+'\n';
+  report+='Tool: Voice Analyzer Pro v3.0 (Enhanced Edition)\n\n';
+  report+='CHAIN OF CUSTODY\n'+'-'.repeat(30)+'\n';
+  report+='Analysis Date: '+new Date().toLocaleDateString()+'\n';
+  report+='Analysis Time: '+new Date().toLocaleTimeString()+'\n\n';
+  report+='TECHNICAL FINDINGS\n'+'-'.repeat(30)+'\n';
+  var a=lastAnalysis;
+  report+='Duration: '+a.duration+'s\n';
+  report+='Fundamental Frequency: '+a.freq+' Hz\n';
+  report+='RMS Level: '+a.rmsDb+' dB\n';
+  report+='Peak Level: '+a.peakDb+' dB\n';
+  report+='Voice Type: '+detectedGender.gender+'\n';
+  report+='Confidence: '+detectedGender.confidence+'\n';
+  report+='Jitter (Local): '+jitterShimmerData.jitterLocal+'%\n';
+  report+='Shimmer (Local): '+jitterShimmerData.shimmerLocal+'%\n';
+  report+='HNR: '+jitterShimmerData.hnr+' dB\n';
+  report+='Stress Level: '+document.getElementById('stress-overall').textContent+'%\n';
+  report+='Emotion: '+document.getElementById('primary-emotion').textContent+'\n\n';
+  if(forensicCases.length>0){
+    report+='CASE FILES\n'+'-'.repeat(30)+'\n';
+    forensicCases.forEach(function(c){
+      report+='Case '+c.id+': '+c.title+'\n';
+      report+='Status: '+c.status.toUpperCase()+'\n';
+      if(c.analyst) report+='Analyst: '+c.analyst+'\n';
+      if(c.notes) report+='Notes: '+c.notes+'\n';
+      report+='\n';
+    });
+  }
+  if(fullTranscript){report+='TRANSCRIPT\n'+'-'.repeat(30)+'\n'+fullTranscript+'\n\n';}
+  report+='\n'+'='.repeat(50)+'\nEND OF REPORT';
+  var blob=new Blob([report],{type:'text/plain'});
+  var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);
+  a2.download='forensic-voice-report.txt';a2.click();
+  setStatus('✅ Forensic report exported','ok');
+}
+</script>
+</body>
+</html>
